@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>NousResearch Multi-Key Chat</title>
+  <style>
+    :root { --border:#e5e7eb; --bg:#fff; --fg:#111; --muted:#666; --accent:#0a7; }
+    * { box-sizing: border-box; }
+    body { margin:0; background:var(--bg); color:var(--fg); font: 16px/1.5 system-ui, -apple-system, Segoe UI, Roboto, Ubuntu, Cantarell, Noto Sans, sans-serif; }
+    header { position:sticky; top:0; background:#fff; border-bottom:1px solid var(--border); padding:10px 16px; display:flex; gap:12px; align-items:center; z-index:10; }
+    header h1 { font-size:16px; margin:0; font-weight:600; }
+    header .grow { flex:1; }
+    select, button, input, textarea { border:1px solid var(--border); border-radius:8px; padding:8px 10px; background:#fff; color:#111; }
+    select { min-width:140px; }
+    main { max-width:900px; margin:0 auto; padding:16px; display:flex; flex-direction:column; gap:12px; height: calc(100vh - 66px); }
+    #chat { flex:1; overflow:auto; padding:8px 0; }
+    .bubble { max-width:100%; padding:12px 14px; border:1px solid var(--border); border-radius:12px; margin:8px 0; white-space:pre-wrap; word-wrap:break-word; }
+    .user { background:#f5f7f9; align-self:flex-end; }
+    .bot { background:#fefefe; }
+    .row { display:flex; gap:8px; align-items:center; }
+    .row .grow { flex:1; }
+    textarea { width:100%; min-height:64px; resize:vertical; }
+    .muted { color:var(--muted); font-size:12px; }
+    .pill { font-size:12px; padding:4px 8px; border-radius:999px; border:1px solid var(--border); }
+    footer { display:flex; gap:8px; align-items:center; }
+    code { background:#f6f8fa; padding:2px 6px; border-radius:6px; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>NousResearch Chat</h1>
+    <span class="pill">6 keys</span>
+    <div class="grow"></div>
+    <label class="muted">Model</label>
+    <select id="model">
+      <option>Hermes-4-405B</option>
+      <option>Hermes-4-70B</option>
+    </select>
+    <label class="muted">Account</label>
+    <select id="account">
+      <option value="acc1">1</option>
+      <option value="acc2">2</option>
+      <option value="acc3">3</option>
+      <option value="acc4">4</option>
+      <option value="acc5">5</option>
+      <option value="acc6">6</option>
+    </select>
+  </header>
+
+  <main>
+    <div id="chat"></div>
+
+    <footer>
+      <textarea id="input" placeholder="Type your message and press Send..."></textarea>
+      <button id="send">Send</button>
+    </footer>
+    <div class="muted">Heads up: API keys are embedded in this page. Anyone with access can view them in DevTools.</div>
+  </main>
+
+  <script>
+    const KEYS = {"acc1":"sk-Z4FXyniJ_vBEfetCrNU_vg","acc2":"sk-SdeppaWZsdGq0fko1VPqQw","acc3":"sk-aJ_qBT5JMvm7XYhPbrLGtw","acc4":"sk-ve8U27vilvrgyWTBlEuH4A","acc5":"sk-xN7UZzQX4qcT2h226w9LBA","acc6":"sk-7XjBz285VOb-CS0WhDzROQ"}
+
+    const chatEl = document.getElementById('chat');
+    const inputEl = document.getElementById('input');
+    const sendBtn = document.getElementById('send');
+    const accountSel = document.getElementById('account');
+    const modelSel = document.getElementById('model');
+
+    function addBubble(text, who) {
+      const div = document.createElement('div');
+      div.className = 'bubble ' + (who || 'bot');
+      div.textContent = text;
+      chatEl.appendChild(div);
+      chatEl.scrollTop = chatEl.scrollHeight;
+    }
+
+    async function sendMsg() {
+      const text = inputEl.value.trim();
+      if (!text) return;
+      addBubble(text, 'bubble user');
+      inputEl.value = '';
+
+      const key = KEYS[accountSel.value];
+      const model = modelSel.value;
+
+      try {
+        const res = await fetch('https://inference-api.nousresearch.com/v1/chat/completions', {
+          method: 'POST',
+          headers: {
+            'Authorization': 'Bearer ' + key,
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({
+            model,
+            messages: [
+              { role: 'system', content: 'You are NousResearch AI. Be concise and helpful.' },
+              { role: 'user', content: text }
+            ],
+            max_tokens: 2000,
+            temperature: 0.7
+          })
+        });
+        const data = await res.json();
+        const content = data && data.choices && data.choices[0] && data.choices[0].message ? data.choices[0].message.content : JSON.stringify(data);
+        addBubble(content, 'bubble bot');
+      } catch(e) {
+        addBubble('Error: ' + e.message, 'bubble bot');
+      }
+    }
+
+    sendBtn.addEventListener('click', sendMsg);
+    inputEl.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' && !e.shiftKey) {
+        e.preventDefault();
+        sendMsg();
+      }
+    });
+  </script>
+</body>
+</html>
