@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Nous Chat</title>
+  <style>
+    body { font-family: sans-serif; background:#fff; margin:0; padding:0; display:flex; flex-direction:column; height:100vh; }
+    #chat { flex:1; overflow-y:auto; padding:20px; display:flex; flex-direction:column; }
+    .msg { margin:10px 0; max-width:80%; padding:10px 14px; border-radius:8px; }
+    .user { background:#e5e5e5; align-self:flex-end; }
+    .bot { background:#009393; color:#fff; align-self:flex-start; }
+    #inputBox { display:flex; padding:10px; border-top:1px solid #ccc; }
+    #input { flex:1; padding:10px; }
+    button { padding:10px 16px; }
+  </style>
+</head>
+<body>
+  <div id="chat"></div>
+  <div id="inputBox">
+    <input id="input" placeholder="Type your message..." />
+    <button onclick="sendMsg()">Send</button>
+  </div>
+  <script>
+    async function sendMsg() {
+      const chat = document.getElementById("chat");
+      const input = document.getElementById("input");
+      const text = input.value.trim();
+      if (!text) return;
+
+      const userDiv = document.createElement("div");
+      userDiv.className = "msg user";
+      userDiv.innerText = text;
+      chat.appendChild(userDiv);
+      input.value = "";
+      chat.scrollTop = chat.scrollHeight;
+
+      const res = await fetch("https://inference-api.nousresearch.com/v1/chat/completions", {
+        method: "POST",
+        headers: {
+          "Authorization": "Bearer sk-Z4FXyniJ_vBEfetCrNU_vg",
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+          model: "Hermes-4-405B",
+          messages: [
+            { role: "system", content: "You are a helpful assistant." },
+            { role: "user", content: text }
+          ],
+          max_tokens: 256
+        })
+      });
+      const data = await res.json();
+
+      const botDiv = document.createElement("div");
+      botDiv.className = "msg bot";
+      if (data.choices && data.choices[0].message) {
+        botDiv.innerText = data.choices[0].message.content;
+      } else {
+        botDiv.innerText = "Error: " + JSON.stringify(data);
+      }
+      chat.appendChild(botDiv);
+      chat.scrollTop = chat.scrollHeight;
+    }
+  </script>
+</body>
+</html>
