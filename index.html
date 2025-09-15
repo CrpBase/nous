@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>NousResearch Multi-Key Chat</title>
+  <title>Crpbase Multi-Key Chat</title>
   <style>
     :root { --border:#e5e7eb; --bg:#fff; --fg:#111; --muted:#666; --accent:#0a7; }
     * { box-sizing: border-box; }
@@ -29,7 +29,7 @@
 </head>
 <body>
   <header>
-    <h1>NousResearch Chat</h1>
+    <h1>Crpbase Chat</h1>
     <span class="pill">6 keys</span>
     <div class="grow"></div>
     <label class="muted">Model</label>
@@ -54,8 +54,6 @@
     <footer>
       <textarea id="input" placeholder="Type your message and press Send..."></textarea>
       <button id="send">Send</button>
-    </footer>
-    <div class="muted">Heads up: API keys are embedded in this page. Anyone with access can view them in DevTools.</div>
   </main>
 
   <script>
@@ -97,7 +95,7 @@
               { role: 'system', content: 'You are NousResearch AI. Be concise and helpful.' },
               { role: 'user', content: text }
             ],
-            max_tokens: 2000,
+            max_tokens: 4000,
             temperature: 0.7
           })
         });
